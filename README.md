@@ -1,58 +1,58 @@
-# Despliegue automatizado de WordPress
+# Certificados SSL de Isaac Cabria Diez
 
-## - A2: Script de instalacion lamp
+Aqui saldran capturas de pantalla mostrando 
+los resultados esperados sobre los certificados creados en 9 pasos
 
-El script consiste de varias cosas:
+## 1.- Instalacion de apache
+Aqui esta la ejecucion del script install_apache.sh, correctamente instalado
 
-![Script de instalar lamp](/img/install_lamp.png)
+Comando: `sudo bash install.sh`
 
-Primero actualiza los repositorios.
+![Ejecucion de el script de apache](img/script_apache_install.png)
 
-Despues instala Apache, varias cosas de PHP y por ultimo MySQL Server
+se ha realizado un status y version para verificar su correcta instalación
 
-al terminar, copia los contenidos del archivo de configuracion por defecto de apache y los lleva a la carpeta /conf/
+## 2.- Reejecucion del script de instalacion
+Al ejecutar el script otra vez, si Apache ya esta previamente instalado, mostrará un mensaje de aviso de que ya esta instalado:
+![Reejecución del script apache](img/reejecucion_script_apache.png)
 
-despues habilita e modulo de Rewrite y elimina la paggina por defecto de apache
+## 3.- Sujeto, validez y SAN del certificado
+Para la verificacion del certificado que he hecho he realizado el siguiente comando:
 
-habilita los servicios de apache2 y mysql y despues los reinicia para su correcto funcionamiento.
+`openssl x509 -in /etc/ssl/certs/apache-selfsigned.crt -noout -subject -dates -ext subjectAltName`
 
-## - A3: Script de setUp de https, Certicado autofirmado
+![Validez y SAN del certificado](img/validez_Certificado.png)
+(Los datos mostrados en la captura son usados de ejemplo)
 
-![Script de certificado https](/img/setup_http.png)
+## 4.- Sintaxis de Apache
+La configuración de apache esta bien realizada, para verificarlo ejecuto `sudo apache2ctl configtest` y verifico que muestre "Syntax OK"
 
-## - A4: Instalacion y despliegue de WordPress en root
+![Reejecución del script apache](img/apache_configtest.png)
 
-![Script de deploy wordpress en root](/img/deploy_wordpress_root_directory_1.png)
+## 5.- Puertos a la escucha
+Los puertos de escucha que estan abiertos son los siguientes:
 
-Descarga e instala WordPress en el directorio raíz de Apache (/var/www/html). Crea la base de datos y el usuario de MySQL, configura wp-config.php, genera las claves de seguridad y aplica las restricciones de acceso mediante .htaccess. Finalmente, establece los permisos y reinicia Apache.
+80: Para Protocolo **HTTP**.
 
-## - A5: Instalacion y despliegue de WordPress en var/www/html/wordpress
+443: Para Protocolo **HTTPS**.
 
-![Script de deploy wordpress en directorio propio](/img/deploy_wordpress_own_root.png)
+![Puertos de escucha usados por apache](img/puertos_de_escucha.png)
 
-Realiza las mismas operaciones que el script anterior, pero instala WordPress en /var/www/html/wordpress. Además, configura WP_SITEURL y WP_HOME, copia y modifica el archivo index.php en el directorio raíz para permitir el acceso al sitio mediante la IP elástica sin añadir /wordpress a la URL.
-## - A6. Seguridad mínima con .htaccess
+## 6.- Redireccion HTTP → HTTPS
+Al realizar la redireccion de http a https con el comando: `curl -I http://practica-https.test`nos da el siguiente resultado:
+![Redireccion de HTTP a HTTPS](img/redireccion_http_https.png)
 
-Se han configurado los archivos .htaccess para proteger wp-config.php
-y restringir el acceso a la administración a la IP autorizada.
+## 7.- Respuesta HTTPS
+Despues de realizar la dirección, al hacer el comando: `curl -kI https://practica-https.test` obtendremos un resultado de HTTP/1.1 200, indicando que funciona correctamente
+![Respuesta HTTPS](img/respuesta_HTTPS.png)
 
+## 8.- Negociacion TLS
+para revisar las negociaciones TLS como su version, cifrado y certificado presentado se hace el comando `openssl s_client -connect practica-https.test:443 -servername practica-https.test < /dev/null`
+debajo del certificado que se muestra al ejecutar el comando muestra la version y los demas detalles
+![Version TLS, cifrado y certificado](img/negocioacion_TLS.png)
+## 9.- Navegador
+Al verificar que el Virtualhost, el certificado, y todo lo demas esta correctamente hecho, vamos al navegador web y ponemos la dirección https://practica-https.test (Teniendo en cuenta que la direccion IP esta escrita en el archivo hosts)
 
-![Protección de wp-config.php](img/403-forbidden.png)
+Nos saldrá un aviso de certificado no confiable, pero se puede ignorar yendo a configuracion Avanzada -> acceder igualmente
 
-
-
-![Acceso restringido](img/forbidden-nav.png)
-
-## - A7. Instalación y contenido de WordPress
-
-Se han configurado los enlaces permanentes, creado dos entradas
-con una imagen destacada y un enlace interno, y activado un plugin.
-
-![Entrada con enlace permanente](img/wordpress_install.png)
-
-
-
---- 
-
-## - B1 backup_wordpress.sh
-
+![Captura de navegador web](img/navegador.png)
